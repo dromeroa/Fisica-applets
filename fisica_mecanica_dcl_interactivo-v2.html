@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Física Mecánica: Diagrama de Cuerpo Libre (DCL) Interactivo</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #2563eb;
+    --bg: #eef2f7;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --vec-red: #dc2626;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 14px;
+  }
+
+  .app-shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 18px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  header h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  header p {
+    font-size: 0.9rem;
+    color: #dbeafe;
+    margin-top: 2px;
+  }
+
+  .progress-box {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 10px 14px;
+    border-radius: 8px;
+    min-width: 210px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar-bg {
+    height: 8px;
+    background: rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: #4ade80;
+    transition: width 0.35s ease;
+  }
+
+  .content { padding: 18px 22px 24px; }
+
+  /* Navigation bar */
+  .nav-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .case-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .case-pill {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .case-pill:hover {
+    border-color: var(--primary-light);
+    background: #eff6ff;
+  }
+
+  .case-pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .case-pill.solved {
+    background: var(--success-bg);
+    color: var(--success);
+    border-color: #86efac;
+  }
+
+  .case-pill.solved.active {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+  }
+
+  .nav-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  select.case-select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.88rem;
+    color: var(--text);
+    background: #fff;
+    max-width: 320px;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover:not(:disabled) { background: #f1f5f9; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .btn-primary:hover:not(:disabled) { background: #1e40af; }
+
+  .btn-hint {
+    background: #fffbeb;
+    color: var(--warn);
+    border-color: #fcd34d;
+  }
+
+  .btn-hint:hover { background: #fef3c7; }
+
+  .case-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .badge-basico { background: #dcfce7; color: #166534; }
+  .badge-intermedio { background: #fef3c7; color: #92400e; }
+  .badge-avanzado { background: #fee2e2; color: #991b1b; }
+
+  .case-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  /* Main layout */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 0.92fr 1.25fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .panel-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 15px;
+  }
+
+  .panel-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #475569;
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .svg-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 6px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .svg-box svg {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+    display: block;
+  }
+
+  .system-def-box {
+    background: #eff6ff;
+    border-left: 4px solid #2563eb;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin-top: 12px;
+  }
+
+  .system-def-box .label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  .system-def-box .value {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .system-def-box .desc {
+    font-size: 0.86rem;
+    color: #334155;
+    margin-top: 3px;
+  }
+
+  /* Interactive DCL Workspace */
+  .dcl-stage {
+    position: relative;
+    width: 100%;
+    height: 360px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .dcl-svg-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Directional Drop Zones */
+  .drop-zone {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    min-width: 118px;
+    max-width: 158px;
+    min-height: 54px;
+    background: rgba(248, 250, 252, 0.92);
+    border: 2px dashed #94a3b8;
+    border-radius: 9px;
+    padding: 5px 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.16s ease;
+    cursor: pointer;
+    z-index: 3;
+  }
+
+  .drop-zone .zone-dir {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.15;
+    pointer-events: none;
+  }
+
+  .drop-zone.drag-over,
+  .drop-zone.tap-ready {
+    border-color: #2563eb;
+    background: rgba(219, 234, 254, 0.88);
+    transform: translate(-50%, -50%) scale(1.04);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+  }
+
+  .drop-zone.has-items {
+    border-style: solid;
+    border-color: #dc2626;
+    background: rgba(254, 242, 242, 0.94);
+  }
+
+  .drop-zone.zone-ok {
+    border-color: #16a34a !important;
+    background: rgba(220, 252, 231, 0.94) !important;
+  }
+
+  .drop-zone.zone-err {
+    border-color: #dc2626 !important;
+    background: rgba(254, 226, 226, 0.95) !important;
+  }
+
+  .placed-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #dc2626;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+    cursor: grab;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    max-width: 145px;
+    white-space: nowrap;
+  }
+
+  .placed-chip .remove-x {
+    background: rgba(255, 255, 255, 0.25);
+    border: none;
+    color: #fff;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    font-size: 0.72rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .placed-chip .remove-x:hover {
+    background: rgba(0, 0, 0, 0.35);
+  }
+
+  /* Force Bank */
+  .bank-wrap {
+    margin-top: 12px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 11px 12px;
+  }
+
+  .bank-help {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .force-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .force-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-left: 4px solid #dc2626;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: grab;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .force-card:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+    transform: translateY(-1px);
+  }
+
+  .force-card.selected {
+    border-color: #2563eb;
+    background: #dbeafe;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  }
+
+  .force-card.dragging {
+    opacity: 0.45;
+  }
+
+  .force-card .arrow-icon {
+    color: #dc2626;
+    font-weight: 900;
+    font-size: 0.95rem;
+  }
+
+  .force-card .sym {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .hint-box {
+    display: none;
+    margin-top: 11px;
+    background: var(--warn-bg);
+    border: 1px solid #fcd34d;
+    color: #78350f;
+    padding: 9px 12px;
+    border-radius: 7px;
+    font-size: 0.86rem;
+  }
+
+  .feedback-box {
+    display: none;
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+  }
+
+  .feedback-box.ok {
+    background: var(--success-bg);
+    border: 1px solid #86efac;
+    color: #14532d;
+  }
+
+  .feedback-box.err {
+    background: var(--danger-bg);
+    border: 1px solid #fca5a5;
+    color: #7f1d1d;
+  }
+
+  .feedback-box ul {
+    margin-top: 7px;
+    padding-left: 18px;
+  }
+
+  .feedback-box li { margin-bottom: 4px; }
+
+  .footnote {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header>
+    <div>
+      <h1>Física Mecánica: Diagrama de Cuerpo Libre (DCL) Interactivo</h1>
+      <p>Arrastra cada flecha de fuerza hacia su dirección correcta en el cuerpo aislado (sin resistencia del aire)</p>
+    </div>
+    <div class="progress-box">
+      <div class="progress-label">
+        <span>DCL completados</span>
+        <span id="progress-text">0 / 10</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="nav-controls">
+      <div class="case-pills" id="case-pills"></div>
+      <div class="nav-right">
+        <select id="case-select" class="case-select" aria-label="Seleccionar caso"></select>
+        <button class="btn" id="btn-prev">← Anterior</button>
+        <button class="btn" id="btn-next">Siguiente →</button>
+      </div>
+    </div>
+
+    <div class="case-header">
+      <span class="badge" id="case-badge">Nivel Básico</span>
+      <h2 class="case-title" id="case-title">Caso 1</h2>
+    </div>
+
+    <div class="main-grid">
+      <!-- LEFT: Physical Context -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>1. Situación Física</span>
+          <span style="font-size:0.74rem; font-weight:600; color:#059669;">Frontera verde = Sistema</span>
+        </div>
+        <div class="svg-box" id="context-svg"></div>
+        <div class="system-def-box">
+          <div class="label">Cuerpo aislado para el DCL</div>
+          <div class="value" id="system-name"></div>
+          <div class="desc" id="system-desc"></div>
+        </div>
+        <p class="footnote">Nota: Se desprecia la resistencia del aire en todos los casos. Algunas direcciones pueden recibir más de una fuerza.</p>
+      </div>
+
+      <!-- RIGHT: Interactive DCL Builder -->
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>2. Construye el Diagrama de Cuerpo Libre (DCL)</span>
+          <span id="status-pill" style="font-size:0.75rem; color:#64748b;">Arrastra o haz clic</span>
+        </div>
+
+        <div class="dcl-stage" id="dcl-stage">
+          <svg class="dcl-svg-layer" id="dcl-svg" viewBox="0 0 540 360" preserveAspectRatio="none"></svg>
+          <!-- Drop zones injected dynamically -->
+        </div>
+
+        <div class="bank-wrap">
+          <div class="bank-help">
+            <strong>Banco de fuerzas:</strong> Arrastra una flecha hacia la zona direccional correspondiente (o haz clic en una fuerza y luego en la zona). ¡Cuidado con los distractores!
+          </div>
+          <div class="force-bank" id="force-bank"></div>
+        </div>
+
+        <div class="actions-row">
+          <button class="btn btn-primary" id="btn-check">Verificar DCL</button>
+          <button class="btn btn-hint" id="btn-hint">Ver Pista</button>
+          <button class="btn" id="btn-reset">Limpiar DCL</button>
+        </div>
+
+        <div class="hint-box" id="hint-box"></div>
+        <div class="feedback-box" id="feedback-box"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SVG_DEFS = `
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="2" />
+    </pattern>
+  </defs>
+`;
+
+function drawPushingHand(tipX, cy) {
+  const x0 = tipX - 90;
+  return `
+    <g>
+      <rect x="${x0}" y="${cy - 17}" width="22" height="34" rx="3" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
+      <path d="M ${x0 + 22} ${cy - 12} L ${tipX - 34} ${cy - 12}
+               Q ${tipX - 26} ${cy - 21} ${tipX - 17} ${cy - 23}
+               Q ${tipX - 11} ${cy - 24} ${tipX - 10} ${cy - 17}
+               L ${tipX - 12} ${cy - 11}
+               L ${tipX - 2} ${cy - 11}
+               Q ${tipX} ${cy - 11} ${tipX} ${cy - 7}
+               Q ${tipX} ${cy - 3} ${tipX - 2} ${cy - 3}
+               Q ${tipX} ${cy - 3} ${tipX} ${cy + 1}
+               Q ${tipX} ${cy + 5} ${tipX - 2} ${cy + 5}
+               Q ${tipX} ${cy + 5} ${tipX} ${cy + 9}
+               Q ${tipX} ${cy + 13} ${tipX - 3} ${cy + 13}
+               Q ${tipX - 1} ${cy + 13} ${tipX - 1} ${cy + 16}
+               Q ${tipX - 1} ${cy + 19} ${tipX - 6} ${cy + 19}
+               L ${tipX - 34} ${cy + 19}
+               Q ${tipX - 42} ${cy + 18} ${tipX - 45} ${cy + 12}
+               L ${x0 + 22} ${cy + 12} Z"
+            fill="#f5cba7" stroke="#9a6b4c" stroke-width="1.5" stroke-linejoin="round"/>
+      <line x1="${tipX - 14}" y1="${cy - 3}" x2="${tipX - 1}" y2="${cy - 3}" stroke="#9a6b4c" stroke-width="1.1"/>
+      <line x1="${tipX - 14}" y1="${cy + 5}" x2="${tipX - 1}" y2="${cy + 5}" stroke="#9a6b4c" stroke-width="1.1"/>
+      <line x1="${tipX - 14}" y1="${cy + 13}" x2="${tipX - 2}" y2="${cy + 13}" stroke="#9a6b4c" stroke-width="1.1"/>
+      <text x="${x0 + 38}" y="${cy - 26}" font-size="11" font-weight="700" fill="#475569" text-anchor="middle">Mano</text>
+    </g>
+  `;
+}
+
+// Standard 4 cardinal drop zones (in % of 540x360 stage; center is 270, 180)
+const ZONES_CARDINAL = [
+  { id: "up",    label: "↑ Arriba",    xPct: 50, yPct: 14, dx: 0,  dy: -1 },
+  { id: "down",  label: "↓ Abajo",     xPct: 50, yPct: 86, dx: 0,  dy: 1  },
+  { id: "left",  label: "← Izquierda", xPct: 17, yPct: 50, dx: -1, dy: 0  },
+  { id: "right", label: "→ Derecha",   xPct: 83, yPct: 50, dx: 1,  dy: 0  }
+];
+
+// Inclined plane (slope rising to the right at 28 deg: normal is up-left, down-slope is down-left, up-slope is up-right, gravity is straight down)
+const ZONES_INCLINE = [
+  { id: "perp_up",   label: "↖ Perpendicular al plano", xPct: 30, yPct: 16, dx: -0.47, dy: -0.88 },
+  { id: "up_slope",  label: "↗ Paralelo (subiendo)",    xPct: 81, yPct: 28, dx: 0.88,  dy: -0.47 },
+  { id: "down_slope",label: "↙ Paralelo (bajando)",     xPct: 18, yPct: 70, dx: -0.88, dy: 0.47  },
+  { id: "down",      label: "↓ Vertical hacia abajo",   xPct: 54, yPct: 87, dx: 0,     dy: 1     }
+];
+
+// Pendulum at right (35 deg right of vertical: rope goes up-left, outward radial is down-right, tangential restoring is down-left, gravity is straight down)
+const ZONES_PENDULUM = [
+  { id: "rope_up", label: "↖ Hacia el pivote (cuerda)", xPct: 28, yPct: 16, dx: -0.57, dy: -0.82 },
+  { id: "tang_in", label: "↙ Tangencial (al centro)",   xPct: 18, yPct: 68, dx: -0.82, dy: 0.57  },
+  { id: "down",    label: "↓ Vertical hacia abajo",     xPct: 52, yPct: 87, dx: 0,     dy: 1     },
+  { id: "rad_out", label: "↘ Radial hacia afuera",      xPct: 81, yPct: 74, dx: 0.57,  dy: 0.82  }
+];
+
+const CASOS = [
+  {
+    id: 1,
+    nivel: "Básico",
+    badgeClass: "badge-basico",
+    titulo: "Caso 1: Bloque en reposo sobre una mesa horizontal",
+    sistema: "El bloque",
+    bodyLabel: "Bloque",
+    descripcion: "Un bloque permanece en reposo sobre una mesa horizontal fija. No hay nadie empujándolo.",
+    pista: "Solo actúan dos fuerzas verticales opuestas que se equilibran: la gravedad y el soporte de la mesa.",
+    axisTilt: 0,
+    zones: ZONES_CARDINAL,
+    fuerzas: [
+      { id: "N",  nombre: "Normal de la mesa", sym: "N",   dir: "up",   motivo: "La mesa empuja perpendicularmente hacia arriba al bloque." },
+      { id: "mg", nombre: "Peso (gravedad)",   sym: "mg",  dir: "down", motivo: "La Tierra atrae verticalmente hacia abajo al bloque." },
+      { id: "fr", nombre: "Fricción",          sym: "f_r", dir: null,   motivo: "Al estar en reposo sin fuerza horizontal que intente moverlo, no hay fricción." },
+      { id: "F",  nombre: "Fuerza de empuje",  sym: "F",   dir: null,   motivo: "Ningún agente externo está empujando el bloque." }
+    ],
+    contextSvg: `
+      <svg viewBox="0 0 380 220">
+        ${SVG_DEFS}
+        <rect x="45" y="146" width="290" height="16" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+        <rect x="70" y="162" width="14" height="44" fill="#94a3b8" stroke="#475569"/>
+        <rect x="296" y="162" width="14" height="44" fill="#94a3b8" stroke="#475569"/>
+        <text x="305" y="140" font-size="11" font-weight="600" fill="#475569">Mesa</text>
+        <rect x="150" y="92" width="80" height="54" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="190" y="123" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Bloque</text>
+        <rect x="143" y="85" width="94" height="68" rx="6" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4"/>
+      </svg>
+    `
+  },
+  {
+    id: 2,
+    nivel: "Básico",
+    badgeClass: "badge-basico",
+    titulo: "Caso 2: Esfera colgando en reposo de una cuerda",
+    sistema: "La esfera",
+    bodyLabel: "Esfera",
+    descripcion: "Una esfera sólida cuelga quieta sostenida por una cuerda vertical atada al techo.",
+    pista: "Las cuerdas solo pueden tirar (tensión) a lo largo de su propia dirección, nunca empujar.",
+    axisTilt: 0,
+    zones: ZONES_CARDINAL,
+    fuerzas: [
+      { id: "T",  nombre: "Tensión de la cuerda", sym: "T",       dir: "up",   motivo: "La cuerda jala verticalmente hacia arriba a la esfera." },
+      { id: "mg", nombre: "Peso (gravedad)",      sym: "mg",      dir: "down", motivo: "La Tierra atrae a la esfera verticalmente hacia abajo." },
+      { id: "N",  nombre: "Fuerza normal",        sym: "N",       dir: null,   motivo: "La esfera no está apoyada sobre ninguna superficie sólida." },
+      { id: "Ft", nombre: "Fuerza del techo",     sym: "F_techo", dir: null,   motivo: "El techo no toca directamente a la esfera; interactúa a través de la cuerda." }
+    ],
+    contextSvg: `
+      <svg viewBox="0 0 380 220">
+        ${SVG_DEFS}
+        <rect x="70" y="18" width="240" height="14" fill="url(#hatch)" stroke="#475569" stroke-width="1.5"/>
+        <text x="278" y="13" font-size="11" font-weight="600" fill="#475569">Techo</text>
+        <line x1="190" y1="32" x2="190" y2="122" stroke="#475569" stroke-width="3"/>
+        <text x="202" y="80" font-size="11" font-weight="600" fill="#475569">Cuerda</text>
+        <circle cx="190" cy="152" r="30" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="190" y="157" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Esfera</text>
+        <circle cx="190" cy="152" r="38" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4"/>
+      </svg>
+    `
+  },
+  {
+    id: 3,
+    nivel: "Básico",
+    badgeClass: "badge-basico",
+    titulo: "Caso 3: Caja empujada hacia la derecha sobre piso rugoso",
+    sistema: "La caja",
+    bodyLabel: "Caja",
+    descripcion: "Una mano empuja horizontalmente una caja hacia la derecha, haciéndola deslizar sobre un piso rugoso.",
+    pista: "La fricción cinética siempre se opone al deslizamiento relativo entre la caja y el piso.",
+    axisTilt: 0,
+    zones: ZONES_CARDINAL,
+    fuerzas: [
+      { id: "F",  nombre: "Fuerza de la mano",  sym: "F",   dir: "right", motivo: "La mano empuja directamente la caja hacia la derecha." },
+      { id: "fr", nombre: "Fricción cinética",  sym: "f_k", dir: "left",  motivo: "El piso rugoso se opone al deslizamiento hacia la derecha." },
+      { id: "N",  nombre: "Normal del piso",    sym: "N",   dir: "up",    motivo: "El piso sostiene verticalmente hacia arriba a la caja." },
+      { id: "mg", nombre: "Peso (gravedad)",    sym: "mg",  dir: "down",  motivo: "La Tierra atrae verticalmente hacia abajo a la caja." },
+      { id: "Fi", nombre: "Fuerza de inercia",  sym: "F_i", dir: null,    motivo: "La inercia es una propiedad de la masa, no una fuerza externa en un marco inercial." }
+    ],
+    contextSvg: `
+      <svg viewBox="0 0 380 220">
+        ${SVG_DEFS}
+        <rect x="25" y="168" width="330" height="16" fill="url(#hatch)" stroke="#475569" stroke-width="1.5"/>
+        <text x="295" y="200" font-size="11" font-weight="600" fill="#475569">Piso rugoso</text>
+        ${drawPushingHand(165, 132)}
+        <rect x="165" y="96" width="90" height="72" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="210" y="137" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Caja</text>
+        <rect x="159" y="90" width="102" height="84" rx="6" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4"/>
+        <text x="292" y="128" font-size="11" font-weight="700" fill="#2563eb">v →</text>
+      </svg>
+    `
+  },
+  {
+    id: 4,
+    nivel: "Intermedio",
+    badgeClass: "badge-intermedio",
+    titulo: "Caso 4: Bloque bajando por un plano inclinado LISO",
+    sistema: "El bloque",
+    bodyLabel: "Bloque",
+    descripcion: "Un bloque se desliza hacia abajo por una rampa inclinada perfectamente lisa (sin fricción).",
+    pista: "La normal siempre es perpendicular a la superficie, mientras que el peso SIEMPRE apunta verticalmente hacia abajo.",
+    axisTilt: -28,
+    zones: ZONES_INCLINE,
+    fuerzas: [
+      { id: "N",    nombre: "Normal de la rampa",   sym: "N",     dir: "perp_up", motivo: "Es perpendicular a la superficie inclinada, apuntando hacia arriba-izquierda." },
+      { id: "mg",   nombre: "Peso (gravedad)",      sym: "mg",    dir: "down",    motivo: "Siempre apunta verticalmente hacia abajo, sin importar la inclinación del plano." },
+      { id: "fr",   nombre: "Fricción",             sym: "f_k",   dir: null,      motivo: "El enunciado especifica que la rampa es lisa (sin fricción)." },
+      { id: "Fmov", nombre: "Fuerza de descenso",   sym: "F_mov", dir: null,      motivo: "No existe una 'fuerza de descenso' aparte; lo que acelera al bloque es una componente del peso mg." }
+    ],
+    contextSvg: `
+      <svg viewBox="0 0 380 220">
+        ${SVG_DEFS}
+        <line x1="25" y1="192" x2="355" y2="192" stroke="#475569" stroke-width="2"/>
+        <polygon points="55,192 315,192 315,58" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
+        <text x="255" y="176" font-size="11" font-weight="600" fill="#475569">Plano liso</text>
+        <g transform="translate(188, 102) rotate(-27.2)">
+          <rect x="-30" y="-20" width="60" height="40" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="0" y="5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">Bloque</text>
+          <rect x="-37" y="-27" width="74" height="54" rx="6" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4"/>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 5,
+    nivel: "Intermedio",
+    badgeClass: "badge-intermedio",
+    titulo: "Caso 5: Bloque en reposo sobre un plano inclinado RUGOSO",
+    sistema: "El bloque",
+    bodyLabel: "Bloque",
+    descripcion: "Un bloque permanece en reposo sobre una rampa inclinada rugosa sin resbalar hacia abajo.",
+    pista: "¿Qué fuerza evita que el bloque resbale cuesta abajo y en qué dirección apunta?",
+    axisTilt: -28,
+    zones: ZONES_INCLINE,
+    fuerzas: [
+      { id: "N",  nombre: "Normal de la rampa",  sym: "N",   dir: "perp_up",  motivo: "Actúa perpendicularmente a la superficie inclinada." },
+      { id: "mg", nombre: "Peso (gravedad)",     sym: "mg",  dir: "down",     motivo: "Actúa verticalmente hacia abajo hacia el centro de la Tierra." },
+      { id: "fs", nombre: "Fricción estática",   sym: "f_s", dir: "up_slope", motivo: "Impide que el bloque resbale hacia abajo, por lo que apunta paralela al plano subiendo." },
+      { id: "Fe", nombre: "Empuje hacia abajo",  sym: "F",   dir: null,       motivo: "No hay ningún agente externo empujando al bloque." }
+    ],
+    contextSvg: `
+      <svg viewBox="0 0 380 220">
+        ${SVG_DEFS}
+        <line x1="25" y1="192" x2="355" y2="192" stroke="#475569" stroke-width="2"/>
+        <polygon points="55,192 315,192 315,58" fill="url(#hatch)" stroke="#475569" stroke-width="2"/>
+        <text x="245" y="176" font-size="11" font-weight="600" fill="#475569">Plano rugoso</text>
+        <g transform="translate(188, 102) rotate(-27.2)">
+          <rect x="-30" y="-20" width="60" height="40" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+          <text x="0" y="5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">Bloque</text>
+          <rect x="-37" y="-27" width="74" height="54" rx="6" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4"/>
+        </g>
+      </svg>
+    `
+  },
+  {
+    id: 6,
+    nivel: "Intermedio",
+    badgeClass: "badge-intermedio",
+    titulo: "Caso 6: Bloque unido a un resorte horizontal ESTIRADO",
+    sistema: "El bloque (masa m)",
+    bodyLabel: "Masa m",
+    descripcion: "El bloque fue desplazado hacia la derecha (estirando el resorte) y se suelta sobre una superficie horizontal lisa.",
+    pista: "Un resorte estirado siempre jala al bloque de regreso hacia su posición de equilibrio.",
+    axisTilt: 0,
+    zones: ZONES_CARDINAL,
+    fuerzas: [
+      { id: "Fe", nombre: "Fuerza elástica",     sym: "F_e",     dir: "left", motivo: "Al estar estirado hacia la derecha, el resorte jala al bloque hacia la izquierda." },
+      { id: "N",  nombre: "Normal de la mesa",   sym: "N",       dir: "up",   motivo: "La superficie horizontal lisa sostiene al bloque hacia arriba." },
+      { id: "mg", nombre: "Peso (gravedad)",     sym: "mg",      dir: "down", motivo: "La Tierra atrae al bloque hacia abajo." },
+      { id: "fr", nombre: "Fricción",            sym: "f_k",     dir: null,   motivo: "La superficie es lisa (sin fricción)." },
+      { id: "Fp", nombre: "Fuerza de la pared",  sym: "F_pared", dir: null,   motivo: "La pared no toca directamente al bloque; solo sostiene al resorte." }
+    ],
+    contextSvg: `
+      <svg viewBox="0 0 380 220">
+        ${SVG_DEFS}
+        <rect x="30" y="45" width="20" height="125" fill="url(#hatch)" stroke="#475569" stroke-width="1.5"/>
+        <rect x="30" y="170" width="320" height="14" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+        <text x="290" y="200" font-size="11" font-weight="600" fill="#475569">Superficie lisa</text>
+        <path d="M 50 138 L 72 138 L 82 122 L 98 154 L 114 122 L 130 154 L 146 122 L 162 154 L 178 122 L 194 154 L 204 138 L 222 138"
+              fill="none" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="135" y="112" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">Resorte estirado</text>
+        <rect x="222" y="106" width="72" height="64" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="258" y="143" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Masa m</text>
+        <rect x="216" y="100" width="84" height="76" rx="6" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4"/>
+      </svg>
+    `
+  },
+  {
+    id: 7,
+    nivel: "Intermedio",
+    badgeClass: "badge-intermedio",
+    titulo: "Caso 7: Bloques apilados (DCL del Bloque B inferior)",
+    sistema: "Bloque B (inferior)",
+    bodyLabel: "Bloque B",
+    descripcion: "El bloque A descansa sobre el bloque B, y ambos están en reposo sobre una mesa horizontal. Construye el DCL solo del Bloque B.",
+    pista: "¡Atención! Sobre el bloque B actúan DOS fuerzas hacia abajo (una de contacto y una gravitatoria). Puedes soltar ambas en la zona ↓ Abajo.",
+    axisTilt: 0,
+    zones: ZONES_CARDINAL,
+    fuerzas: [
+      { id: "Nm",  nombre: "Normal de la mesa",      sym: "N_mesa", dir: "up",   motivo: "La mesa empuja hacia arriba la base del bloque B." },
+      { id: "mBg", nombre: "Peso del bloque B",      sym: "m_B·g",  dir: "down", motivo: "La Tierra atrae hacia abajo al propio bloque B." },
+      { id: "NA",  nombre: "Normal del bloque A",    sym: "N_A",    dir: "down", motivo: "El bloque A empuja hacia abajo a B por contacto directo." },
+      { id: "mAg", nombre: "Peso del bloque A",      sym: "m_A·g",  dir: null,   motivo: "El peso de A actúa sobre A, NO sobre B. Sobre B actúa la fuerza de contacto normal N_A." }
+    ],
+    contextSvg: `
+      <svg viewBox="0 0 380 220">
+        ${SVG_DEFS}
+        <rect x="55" y="170" width="270" height="16" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+        <text x="290" y="200" font-size="11" font-weight="600" fill="#475569">Mesa</text>
+        <rect x="150" y="64" width="80" height="48" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+        <text x="190" y="93" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">Bloque A</text>
+        <rect x="128" y="112" width="124" height="58" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="190" y="146" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Bloque B</text>
+        <rect x="121" y="107" width="138" height="68" rx="6" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4"/>
+      </svg>
+    `
+  },
+  {
+    id: 8,
+    nivel: "Avanzado",
+    badgeClass: "badge-avanzado",
+    titulo: "Caso 8: Máquina de Atwood (DCL de m₁ subiendo)",
+    sistema: "Bloque m₁ (izquierda)",
+    bodyLabel: "m₁",
+    descripcion: "Dos bloques m₁ y m₂ (con m₂ > m₁) cuelgan de una cuerda ideal sobre una polea sin fricción. El bloque m₁ acelera hacia arriba.",
+    pista: "La aceleración hacia arriba es el RESULTADO de que T > m₁g, no una fuerza adicional en el DCL.",
+    axisTilt: 0,
+    zones: ZONES_CARDINAL,
+    fuerzas: [
+      { id: "T",   nombre: "Tensión de la cuerda",  sym: "T",     dir: "up",   motivo: "La cuerda jala verticalmente hacia arriba al bloque m₁." },
+      { id: "m1g", nombre: "Peso de m₁",            sym: "m₁·g",  dir: "down", motivo: "La Tierra atrae verticalmente hacia abajo a m₁." },
+      { id: "m2g", nombre: "Peso de m₂",            sym: "m₂·g",  dir: null,   motivo: "m₂·g actúa sobre m₂, no directamente sobre m₁." },
+      { id: "Fa",  nombre: "Fuerza de aceleración", sym: "m₁·a",  dir: null,   motivo: "m₁·a es la fuerza neta (resultado de ΣF), nunca se dibuja como una fuerza externa más." }
+    ],
+    contextSvg: `
+      <svg viewBox="0 0 380 235">
+        ${SVG_DEFS}
+        <rect x="80" y="10" width="220" height="12" fill="url(#hatch)" stroke="#475569" stroke-width="1.5"/>
+        <rect x="184" y="22" width="12" height="36" fill="#64748b"/>
+        <circle cx="190" cy="70" r="44" fill="#cbd5e1" stroke="#475569" stroke-width="2.8"/>
+        <circle cx="190" cy="70" r="8" fill="#475569"/>
+        <line x1="146" y1="70" x2="146" y2="148" stroke="#334155" stroke-width="2.8"/>
+        <line x1="234" y1="70" x2="234" y2="164" stroke="#334155" stroke-width="2.8"/>
+        <rect x="122" y="148" width="48" height="44" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="146" y="175" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">m₁</text>
+        <rect x="115" y="141" width="62" height="58" rx="6" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4"/>
+        <rect x="208" y="164" width="52" height="48" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+        <text x="234" y="193" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">m₂</text>
+        <text x="96" y="174" font-size="11" font-weight="700" fill="#2563eb">a ↑</text>
+      </svg>
+    `
+  },
+  {
+    id: 9,
+    nivel: "Avanzado",
+    badgeClass: "badge-avanzado",
+    titulo: "Caso 9: Péndulo simple en su extremo derecho (θ = 35°)",
+    sistema: "La esfera del péndulo",
+    bodyLabel: "Esfera",
+    descripcion: "Una esfera atada a una cuerda oscila como péndulo y se encuentra en el instante mostrado a 35° a la derecha de la vertical.",
+    pista: "Desde un marco de referencia inercial, solo actúan fuerzas reales causadas por agentes físicos (la cuerda y la Tierra).",
+    axisTilt: 0,
+    zones: ZONES_PENDULUM,
+    fuerzas: [
+      { id: "T",    nombre: "Tensión de la cuerda",  sym: "T",     dir: "rope_up", motivo: "La cuerda jala a la esfera a lo largo de la cuerda hacia el pivote (arriba-izquierda)." },
+      { id: "mg",   nombre: "Peso (gravedad)",       sym: "mg",    dir: "down",    motivo: "La gravedad siempre apunta verticalmente hacia abajo." },
+      { id: "Fcf",  nombre: "Fuerza centrífuga",     sym: "F_cf",  dir: null,      motivo: "Es una fuerza ficticia; no existe en un sistema de referencia inercial." },
+      { id: "Frest",nombre: "Fuerza restauradora",   sym: "F_res", dir: null,      motivo: "No es una fuerza adicional independiente: la restauración proviene de la componente tangencial del peso mg." }
+    ],
+    contextSvg: `
+      <svg viewBox="0 0 380 230">
+        ${SVG_DEFS}
+        <rect x="85" y="14" width="210" height="14" fill="url(#hatch)" stroke="#475569" stroke-width="1.5"/>
+        <circle cx="170" cy="28" r="4" fill="#1e293b"/>
+        <!-- Vertical ref -->
+        <line x1="170" y1="28" x2="170" y2="195" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <!-- Rope at 35 deg right -->
+        <line x1="170" y1="28" x2="256" y2="150" stroke="#334155" stroke-width="2.8"/>
+        <text x="193" y="88" font-size="11" font-weight="600" fill="#64748b">35°</text>
+        <!-- Bob -->
+        <circle cx="256" cy="150" r="24" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="256" y="154" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Esfera</text>
+        <circle cx="256" cy="150" r="32" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4"/>
+      </svg>
+    `
+  },
+  {
+    id: 10,
+    nivel: "Avanzado",
+    badgeClass: "badge-avanzado",
+    titulo: "Caso 10: Bloque presionado contra una pared vertical rugosa",
+    sistema: "El bloque",
+    bodyLabel: "Bloque",
+    descripcion: "Una mano presiona horizontalmente un bloque contra una pared vertical rugosa a la derecha, manteniéndolo en reposo sin tocar el piso.",
+    pista: "La pared ejerce dos fuerzas perpendiculares entre sí: una horizontal (normal) hacia la izquierda y una vertical (fricción) que impide que caiga.",
+    axisTilt: 0,
+    zones: ZONES_CARDINAL,
+    fuerzas: [
+      { id: "Fm", nombre: "Fuerza de la mano",  sym: "F_mano", dir: "right", motivo: "La mano empuja horizontalmente al bloque hacia la derecha." },
+      { id: "Np", nombre: "Normal de la pared", sym: "N",      dir: "left",  motivo: "La pared vertical empuja perpendicularmente al bloque hacia la izquierda." },
+      { id: "fs", nombre: "Fricción estática",  sym: "f_s",    dir: "up",    motivo: "La pared rugosa sostiene el peso del bloque evitando que caiga, apuntando hacia arriba." },
+      { id: "mg", nombre: "Peso (gravedad)",    sym: "mg",     dir: "down",  motivo: "La Tierra atrae verticalmente hacia abajo al bloque." },
+      { id: "Nf", nombre: "Normal del piso",    sym: "N_piso", dir: null,    motivo: "El bloque está suspendido contra la pared y no toca el piso." }
+    ],
+    contextSvg: `
+      <svg viewBox="0 0 380 230">
+        ${SVG_DEFS}
+        <rect x="272" y="24" width="24" height="184" fill="url(#hatch)" stroke="#475569" stroke-width="1.5"/>
+        <text x="303" y="68" font-size="11" font-weight="600" fill="#475569">Pared</text>
+        <text x="303" y="82" font-size="11" font-weight="600" fill="#475569">rugosa</text>
+        ${drawPushingHand(190, 114)}
+        <rect x="190" y="78" width="82" height="72" rx="4" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2"/>
+        <text x="231" y="119" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Bloque</text>
+        <rect x="184" y="72" width="94" height="84" rx="6" fill="none" stroke="#059669" stroke-width="2.2" stroke-dasharray="6 4"/>
+      </svg>
+    `
+  }
+];
+
+let currentIdx = 0;
+const solvedSet = new Set();
+const shuffledForcesCache = {};
+// placements: { forceId: zoneId }
+let placements = {};
+let selectedForceId = null;
+let lastChecked = false;
+
+function shuffle(arr) {
+  const c = arr.slice();
+  for (let i = c.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [c[i], c[j]] = [c[j], c[i]];
+  }
+  return c;
+}
+
+function initNav() {
+  const pills = document.getElementById("case-pills");
+  const select = document.getElementById("case-select");
+  pills.innerHTML = "";
+  select.innerHTML = "";
+
+  CASOS.forEach((c, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "case-pill";
+    btn.textContent = c.id;
+    btn.title = c.titulo;
+    btn.addEventListener("click", () => cargarCaso(idx));
+    pills.appendChild(btn);
+
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `${c.titulo} (${c.nivel})`;
+    select.appendChild(opt);
+  });
+
+  select.addEventListener("change", (e) => cargarCaso(parseInt(e.target.value, 10)));
+  document.getElementById("btn-prev").addEventListener("click", () => {
+    if (currentIdx > 0) cargarCaso(currentIdx - 1);
+  });
+  document.getElementById("btn-next").addEventListener("click", () => {
+    if (currentIdx < CASOS.length - 1) cargarCaso(currentIdx + 1);
+  });
+  document.getElementById("btn-check").addEventListener("click", verificarDCL);
+  document.getElementById("btn-hint").addEventListener("click", () => {
+    const hb = document.getElementById("hint-box");
+    hb.style.display = hb.style.display === "block" ? "none" : "block";
+  });
+  document.getElementById("btn-reset").addEventListener("click", () => {
+    placements = {};
+    selectedForceId = null;
+    lastChecked = false;
+    document.getElementById("feedback-box").style.display = "none";
+    renderDCLWorkspace();
+  });
+}
+
+function updateNavUI() {
+  document.querySelectorAll(".case-pill").forEach((p, idx) => {
+    p.classList.toggle("active", idx === currentIdx);
+    const isSolved = solvedSet.has(CASOS[idx].id);
+    p.classList.toggle("solved", isSolved);
+    p.textContent = isSolved ? "✓" : CASOS[idx].id;
+  });
+  document.getElementById("case-select").value = currentIdx;
+  document.getElementById("btn-prev").disabled = currentIdx === 0;
+  document.getElementById("btn-next").disabled = currentIdx === CASOS.length - 1;
+
+  const pct = (solvedSet.size / CASOS.length) * 100;
+  document.getElementById("progress-text").textContent = `${solvedSet.size} / ${CASOS.length}`;
+  document.getElementById("progress-fill").style.width = `${pct}%`;
+}
+
+function cargarCaso(idx) {
+  currentIdx = idx;
+  placements = {};
+  selectedForceId = null;
+  lastChecked = false;
+  const caso = CASOS[idx];
+
+  const badge = document.getElementById("case-badge");
+  badge.textContent = `Nivel ${caso.nivel}`;
+  badge.className = `badge ${caso.badgeClass}`;
+  document.getElementById("case-title").textContent = caso.titulo;
+  document.getElementById("context-svg").innerHTML = caso.contextSvg;
+  document.getElementById("system-name").textContent = caso.sistema;
+  document.getElementById("system-desc").textContent = caso.descripcion;
+
+  if (!shuffledForcesCache[caso.id]) {
+    shuffledForcesCache[caso.id] = shuffle(caso.fuerzas);
+  }
+
+  const hb = document.getElementById("hint-box");
+  hb.textContent = `Pista: ${caso.pista}`;
+  hb.style.display = "none";
+
+  const fb = document.getElementById("feedback-box");
+  fb.style.display = "none";
+  fb.innerHTML = "";
+
+  renderDCLWorkspace();
+  updateNavUI();
+}
+
+function renderDCLWorkspace() {
+  const caso = CASOS[currentIdx];
+  const stage = document.getElementById("dcl-stage");
+
+  // Remove old drop zones
+  stage.querySelectorAll(".drop-zone").forEach((el) => el.remove());
+
+  // 1. Render SVG base (axes, guide rays, isolated body, and active red force vectors)
+  const cx = 270, cy = 180;
+  let svgParts = `
+    <defs>
+      <marker id="dcl-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+      </marker>
+      <marker id="dcl-arrow-ghost" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#cbd5e1"/>
+      </marker>
+    </defs>
+  `;
+
+  // Faint coordinate axes
+  svgParts += `
+    <g transform="translate(${cx}, ${cy}) rotate(${caso.axisTilt})">
+      <line x1="-220" y1="0" x2="220" y2="0" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="5 5"/>
+      <line x1="0" y1="-155" x2="0" y2="155" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="5 5"/>
+      <text x="206" y="-6" font-size="11" fill="#94a3b8" font-weight="600">x</text>
+      <text x="8" y="-140" font-size="11" fill="#94a3b8" font-weight="600">y</text>
+    </g>
+  `;
+
+  // Draw guide rays + active force arrows for each zone
+  caso.zones.forEach((z) => {
+    const placedInZone = Object.keys(placements).filter((fid) => placements[fid] === z.id);
+    const rayLen = 84;
+    const xEnd = cx + z.dx * rayLen;
+    const yEnd = cy + z.dy * rayLen;
+
+    if (placedInZone.length === 0) {
+      svgParts += `
+        <line x1="${cx}" y1="${cy}" x2="${xEnd.toFixed(1)}" y2="${yEnd.toFixed(1)}"
+              stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#dcl-arrow-ghost)"/>
+      `;
+    } else {
+      // Draw one red vector per placed force (slightly offset laterally if multiple in same direction)
+      const perpX = -z.dy;
+      const perpY = z.dx;
+      placedInZone.forEach((fid, idx) => {
+        const offset = (idx - (placedInZone.length - 1) / 2) * 14;
+        const sx = cx + perpX * offset;
+        const sy = cy + perpY * offset;
+        const ex = sx + z.dx * 92;
+        const ey = sy + z.dy * 92;
+        const fObj = caso.fuerzas.find((f) => f.id === fid);
+        const mx = (sx + ex) / 2 + perpX * 14;
+        const my = (sy + ey) / 2 + perpY * 14;
+        svgParts += `
+          <line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"
+                stroke="#dc2626" stroke-width="3.2" marker-end="url(#dcl-arrow-red)"/>
+          <text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" font-size="12" font-weight="700"
+                fill="#b91c1c" text-anchor="middle">${fObj ? fObj.sym : fid}</text>
+        `;
+      });
+    }
+  });
+
+  // Central isolated body (particle / schematic block)
+  svgParts += `
+    <g transform="translate(${cx}, ${cy}) rotate(${caso.axisTilt})">
+      <rect x="-26" y="-22" width="52" height="44" rx="7" fill="#3b82f6" stroke="#1d4ed8" stroke-width="2.2"/>
+      <text x="0" y="4" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle">${caso.bodyLabel}</text>
+    </g>
+    <circle cx="${cx}" cy="${cy}" r="3.5" fill="#1e3a8a"/>
+  `;
+
+  document.getElementById("dcl-svg").innerHTML = svgParts;
+
+  // 2. Render interactive drop zones
+  caso.zones.forEach((z) => {
+    const dz = document.createElement("div");
+    dz.className = "drop-zone";
+    dz.style.left = `${z.xPct}%`;
+    dz.style.top = `${z.yPct}%`;
+    dz.dataset.zoneId = z.id;
+
+    const placedInZone = Object.keys(placements).filter((fid) => placements[fid] === z.id);
+    if (placedInZone.length > 0) dz.classList.add("has-items");
+    if (selectedForceId) dz.classList.add("tap-ready");
+
+    const dirLabel = document.createElement("div");
+    dirLabel.className = "zone-dir";
+    dirLabel.textContent = z.label;
+    dz.appendChild(dirLabel);
+
+    placedInZone.forEach((fid) => {
+      const fObj = caso.fuerzas.find((f) => f.id === fid);
+      const chip = document.createElement("div");
+      chip.className = "placed-chip";
+      chip.draggable = true;
+      chip.innerHTML = `<span>${fObj.sym}</span>`;
+
+      const rm = document.createElement("button");
+      rm.className = "remove-x";
+      rm.type = "button";
+      rm.title = "Quitar fuerza";
+      rm.textContent = "×";
+      rm.addEventListener("click", (e) => {
+        e.stopPropagation();
+        delete placements[fid];
+        lastChecked = false;
+        document.getElementById("feedback-box").style.display = "none";
+        renderDCLWorkspace();
+      });
+      chip.appendChild(rm);
+
+      chip.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/plain", fid);
+      });
+
+      dz.appendChild(chip);
+    });
+
+    // Drag & Drop events on zone
+    dz.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dz.classList.add("drag-over");
+    });
+    dz.addEventListener("dragleave", () => dz.classList.remove("drag-over"));
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dz.classList.remove("drag-over");
+      const fid = e.dataTransfer.getData("text/plain");
+      if (fid) {
+        placements[fid] = z.id;
+        selectedForceId = null;
+        lastChecked = false;
+        document.getElementById("feedback-box").style.display = "none";
+        renderDCLWorkspace();
+      }
+    });
+
+    // Click-to-place fallback
+    dz.addEventListener("click", () => {
+      if (selectedForceId) {
+        placements[selectedForceId] = z.id;
+        selectedForceId = null;
+        lastChecked = false;
+        document.getElementById("feedback-box").style.display = "none";
+        renderDCLWorkspace();
+      }
+    });
+
+    stage.appendChild(dz);
+  });
+
+  // 3. Render force bank (only unplaced forces)
+  const bank = document.getElementById("force-bank");
+  bank.innerHTML = "";
+  const fuerzas = shuffledForcesCache[caso.id];
+  const unplaced = fuerzas.filter((f) => !placements[f.id]);
+
+  if (unplaced.length === 0) {
+    bank.innerHTML = `<span style="font-size:0.83rem; color:#64748b; padding:6px;">Todas las fuerzas fueron colocadas en el diagrama.</span>`;
+  } else {
+    unplaced.forEach((f) => {
+      const card = document.createElement("div");
+      card.className = "force-card";
+      if (selectedForceId === f.id) card.classList.add("selected");
+      card.draggable = true;
+      card.innerHTML = `<span class="arrow-icon">➔</span><span>${f.nombre}</span><span class="sym">${f.sym}</span>`;
+
+      card.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/plain", f.id);
+        card.classList.add("dragging");
+      });
+      card.addEventListener("dragend", () => card.classList.remove("dragging"));
+
+      card.addEventListener("click", () => {
+        selectedForceId = selectedForceId === f.id ? null : f.id;
+        renderDCLWorkspace();
+      });
+
+      bank.appendChild(card);
+    });
+  }
+
+  // Allow dropping back onto bank to remove
+  bank.ondragover = (e) => e.preventDefault();
+  bank.ondrop = (e) => {
+    e.preventDefault();
+    const fid = e.dataTransfer.getData("text/plain");
+    if (fid && placements[fid]) {
+      delete placements[fid];
+      lastChecked = false;
+      document.getElementById("feedback-box").style.display = "none";
+      renderDCLWorkspace();
+    }
+  };
+}
+
+function verificarDCL() {
+  const caso = CASOS[currentIdx];
+  const fb = document.getElementById("feedback-box");
+
+  if (Object.keys(placements).length === 0) {
+    fb.className = "feedback-box err";
+    fb.innerHTML = "<strong>Arrastra al menos una fuerza</strong> al diagrama antes de verificar.";
+    fb.style.display = "block";
+    return;
+  }
+
+  let todoPerfecto = true;
+  const detalles = [];
+  const zoneStatus = {};
+
+  caso.fuerzas.forEach((f) => {
+    const userDir = placements[f.id] || null;
+    if (f.dir !== null) {
+      // Required force
+      if (userDir === f.dir) {
+        detalles.push(`<li><strong>✓ ${f.nombre} (${f.sym}):</strong> ¡Correcto! ${f.motivo}</li>`);
+        if (zoneStatus[userDir] !== "err") zoneStatus[userDir] = "ok";
+      } else if (userDir === null) {
+        todoPerfecto = false;
+        detalles.push(`<li><strong>! Te faltó ${f.nombre} (${f.sym}):</strong> Debe incluirse en el DCL. ${f.motivo}</li>`);
+      } else {
+        todoPerfecto = false;
+        zoneStatus[userDir] = "err";
+        const expectedZone = caso.zones.find((z) => z.id === f.dir);
+        detalles.push(`<li><strong>✗ ${f.nombre} (${f.sym}) en dirección incorrecta:</strong> Debe apuntar hacia <em>${expectedZone.label}</em>. ${f.motivo}</li>`);
+      }
+    } else {
+      // Distractor force
+      if (userDir !== null) {
+        todoPerfecto = false;
+        zoneStatus[userDir] = "err";
+        detalles.push(`<li><strong>✗ ${f.nombre} (${f.sym}) no corresponde al DCL:</strong> ${f.motivo}</li>`);
+      }
+    }
+  });
+
+  // Highlight drop zones
+  document.querySelectorAll("#dcl-stage .drop-zone").forEach((dz) => {
+    dz.classList.remove("zone-ok", "zone-err");
+    const st = zoneStatus[dz.dataset.zoneId];
+    if (st === "ok") dz.classList.add("zone-ok");
+    if (st === "err") dz.classList.add("zone-err");
+  });
+
+  if (todoPerfecto) {
+    solvedSet.add(caso.id);
+    fb.className = "feedback-box ok";
+    fb.innerHTML = `<strong>¡Excelente! Tu Diagrama de Cuerpo Libre es completamente correcto.</strong><ul>${detalles.join("")}</ul>`;
+    updateNavUI();
+  } else {
+    fb.className = "feedback-box err";
+    fb.innerHTML = `<strong>Revisa tu Diagrama de Cuerpo Libre:</strong><ul>${detalles.join("")}</ul>`;
+  }
+  fb.style.display = "block";
+}
+
+initNav();
+cargarCaso(0);
+</script>
+</body>
+</html>
